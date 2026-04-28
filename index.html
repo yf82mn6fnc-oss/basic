@@ -1,0 +1,3116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#050607">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Панель</title>
+  <style>
+  :root{
+    --bg1:#050607;
+    --bg2:#07090b;
+
+    --panel: rgba(16,18,20,.88);
+    --panel2: rgba(12,14,16,.78);
+
+    --text:#f3f4f6;
+    --muted:#a1a7b3;
+    --line:rgba(255,255,255,.08);
+
+    --shadow: 0 18px 60px rgba(0,0,0,.65);
+
+    --ok:#22c55e;
+
+    --warn:#f59e0b;
+    --warnBg: rgba(245,158,11,.14);
+    --warnLine: rgba(245,158,11,.35);
+
+    --danger:#ef4444;
+    --dangerBg: rgba(239,68,68,.14);
+    --dangerLine: rgba(239,68,68,.35);
+
+    --radius:18px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html, body{
+    height:100%;
+    background:#050607;
+  }
+
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color:var(--text);
+
+    min-height: 100dvh;
+    background:
+      radial-gradient(900px 700px at 20% 10%, rgba(255,255,255,.06), transparent 60%),
+      radial-gradient(800px 600px at 85% 20%, rgba(255,255,255,.04), transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+
+    display:flex;
+    justify-content:center;
+
+    padding:
+      calc(env(safe-area-inset-top) + 16px)
+      16px
+      calc(env(safe-area-inset-bottom) + 16px);
+  }
+
+  .app{ width: min(1400px, 98vw); }
+
+  /* ===== TOPBAR ===== */
+  .topbar{
+    background: linear-gradient(180deg, rgba(18,20,22,.92), rgba(10,12,14,.86));
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    padding: 14px;
+    display:flex;
+    gap: 14px;
+    align-items:stretch;
+    justify-content:space-between;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    user-select:none;
+    min-width: 220px;
+  }
+
+  .logo{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    background: linear-gradient(135deg, rgba(34,197,94,.28), rgba(34,197,94,.10));
+    border:1px solid rgba(34,197,94,.35);
+    position:relative;
+  }
+
+  .logo:after{
+    content:"";
+    position:absolute;
+    inset:9px;
+    border-radius:8px;
+    background: rgba(34,197,94,.22);
+    border:1px solid rgba(34,197,94,.30);
+  }
+
+  .brand-title{
+    display:inline-block;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .brand-title:active{ transform: translateY(1px); }
+
+  .brand h1{ font-size:14px; margin:0; letter-spacing:.2px; }
+  .brand p{ margin:0; font-size:12px; color:var(--muted); }
+
+  /* ===== MENU ===== */
+  .menu{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .menu a{
+    text-decoration:none;
+    color:var(--text);
+    font-size:13px;
+    padding:10px 12px;
+    border-radius: 12px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(12,14,16,.70);
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    white-space:nowrap;
+  }
+
+  .menu a:hover{
+    transform: translateY(-1px);
+    background: rgba(18,20,22,.86);
+    border-color: rgba(255,255,255,.18);
+  }
+
+  .menu a.active{
+    background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+    border-color: rgba(255,255,255,.22);
+  }
+
+  /* ===== LIST / EMPTY ===== */
+  .tx-list{
+    margin-top:16px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .empty{
+    margin-top:16px;
+    padding:16px;
+    border-radius: var(--radius);
+    border:1px dashed rgba(255,255,255,.18);
+    background: rgba(10,12,14,.55);
+    color: var(--muted);
+    text-align:center;
+  }
+
+  /* ===== PANEL ===== */
+  .panel{
+    background: linear-gradient(180deg, rgba(18,20,22,.86), rgba(10,12,14,.78));
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    overflow:hidden;
+  }
+
+  .panel-head{
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.07);
+    background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    gap:12px;
+  }
+
+  .panel-head .titles{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+  }
+  .panel-head .titles h2{
+    margin:0;
+    font-size:15px;
+    letter-spacing:.2px;
+  }
+
+  /* ✅ right controls (buttons + status) */
+  .head-right{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  /* ✅ капсула для кнопок — ровно по высоте со статусом */
+  .edit-actions{
+    display:none;
+    align-items:center;
+    gap:6px;
+
+    height:38px;
+    padding:4px;
+
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(12,14,16,.70);
+
+    flex: 0 0 auto;
+  }
+  .edit-actions.open{ display:flex; }
+
+  /* ===== STATUS ===== */
+  .status{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+
+    height:38px;            /* ✅ одинаково с капсулой кнопок */
+    padding:0 12px;         /* ✅ убрали “плавающую” высоту */
+
+    border-radius:999px;
+    font-size:13px;
+    white-space:nowrap;
+    width:max-content;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(12,14,16,.70);
+    margin-left:0;
+  }
+  .status:active{ transform: translateY(1px); }
+
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.10);
+  }
+
+  .status.success{
+    border-color: rgba(34,197,94,.35);
+    background: rgba(34,197,94,.12);
+    color:#d6ffe4;
+  }
+  .status.success .dot{
+    background: var(--ok);
+    box-shadow: 0 0 0 4px rgba(34,197,94,.16);
+  }
+
+  .status.pending{
+    border-color: var(--warnLine);
+    background: var(--warnBg);
+    color:#fff3d6;
+  }
+  .status.pending .dot{
+    background: var(--warn);
+    box-shadow: 0 0 0 4px rgba(245,158,11,.18);
+  }
+
+  .status.error{
+    border-color: var(--dangerLine);
+    background: var(--dangerBg);
+    color:#ffe1e1;
+  }
+  .status.error .dot{
+    background: var(--danger);
+    box-shadow: 0 0 0 4px rgba(239,68,68,.18);
+  }
+
+  /* ===== PAYBOX ===== */
+  .paybox{
+    margin: 12px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(8,10,12,.60);
+    overflow:hidden;
+  }
+  .modal-body .paybox{ margin: 0; }
+
+  .payrow{
+    display:grid;
+    grid-template-columns: 1fr auto;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    border-top:1px solid rgba(255,255,255,.06);
+  }
+  .payrow:first-child{ border-top:none; }
+
+  #checkOkBackdrop .payrow{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+  }
+
+  #checkOkBackdrop .payk{
+    width:100%;
+    text-align:left;
+  }
+
+  #checkOkBackdrop .check-result-text{
+    width:100%;
+    text-align:left;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+    line-height:1.45;
+  }
+
+  .payk, .payv{
+    font-size:13px;
+    line-height:1.15;
+  }
+  .payk{ color: var(--muted); font-weight:700; }
+  .payv{
+    color: var(--text);
+    font-weight:900;
+    text-align:right;
+    letter-spacing:.2px;
+    font-variant-numeric: tabular-nums;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .check-result-text{
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    text-align: right;
+    max-width: 100%;
+  }
+
+  .payv.expired{ color:#ffd0d0; }
+
+  .paybtn{
+    padding: 12px;
+    border-top:1px solid rgba(255,255,255,.06);
+    background: rgba(10,12,14,.50);
+  }
+
+  /* ✅ editable value */
+  .payv.editable{
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .payv.editable:hover{
+    text-decoration: underline;
+    text-decoration-color: rgba(255,255,255,.22);
+    text-underline-offset: 3px;
+  }
+
+  /* ✅ inline editor */
+  .inline-editor{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    max-width: 70vw;
+  }
+  .inline-editor input{
+    width: min(280px, 62vw);
+    background: rgba(10,12,14,.62);
+    border:1px solid rgba(255,255,255,.12);
+    color: var(--text);
+    border-radius: 12px;
+    padding:10px 10px;
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.2px;
+    outline:none;
+    text-align:right;
+  }
+
+  /* icon buttons (внутри капсулы) */
+  .iconbtn{
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(18,20,22,.0);
+    color: var(--text);
+    width:30px;height:30px;
+    border-radius:999px;
+    cursor:pointer;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    padding:0;
+  }
+  .iconbtn svg{ width:18px; height:18px; display:block; }
+  .iconbtn:hover{
+    transform: translateY(-1px);
+    background: rgba(18,20,22,.85);
+    border-color: rgba(255,255,255,.18);
+  }
+  .iconbtn:active{ transform: translateY(1px); }
+
+  /* ===== BUTTONS ===== */
+  .btn{
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(12,14,16,.78);
+    color: var(--text);
+    padding:9px 12px;
+    border-radius: 14px;
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.2px;
+    cursor:pointer;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    white-space:nowrap;
+    justify-self:end;
+  }
+  .btn:hover{
+    transform: translateY(-1px);
+    background: rgba(18,20,22,.90);
+    border-color: rgba(255,255,255,.20);
+  }
+
+  .btn.primary{
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08));
+    border-color: rgba(255,255,255,.22);
+  }
+  .btn.primary:hover{
+    background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.10));
+  }
+
+  .btn.secondary{ background: rgba(12,14,16,.72); }
+
+  .btn.danger{
+    border-color: var(--dangerLine);
+    background: var(--dangerBg);
+    color: #ffe1e1;
+  }
+  .btn.danger:hover{
+    background: rgba(239,68,68,.20);
+    border-color: rgba(239,68,68,.55);
+  }
+
+
+  .btn.pending{
+    border-color: var(--warnLine);
+    background: var(--warnBg);
+    color:#fff3d6;
+  }
+  .btn.pending:hover{
+    transform:none;
+    background: var(--warnBg);
+    border-color: var(--warnLine);
+  }
+  .btn[disabled]{
+    cursor:not-allowed;
+    opacity:.95;
+  }
+
+  .paybtn .btn{
+    width:100%;
+    justify-self:stretch;
+    padding:14px 16px;
+    border-radius:16px;
+  }
+
+  /* ===== MODALS ===== */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    background: rgba(0,0,0,.68);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:999;
+  }
+  .modal-backdrop.open{ display:flex; }
+
+  .modal{
+    width: min(860px, 100%);
+    background: linear-gradient(180deg, rgba(18,20,22,.94), rgba(10,12,14,.88));
+    border:1px solid rgba(255,255,255,.10);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    overflow:hidden;
+  }
+
+  .modal-head{
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.08);
+    background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    gap:12px;
+  }
+  .modal-head h3{ margin:0; font-size:15px; letter-spacing:.2px; }
+  .modal-head .close{
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(12,14,16,.75);
+    color: var(--text);
+    width:36px;height:36px;
+    border-radius: 12px;
+    cursor:pointer;
+    font-size:18px;
+    line-height:0;
+  }
+
+  .modal-body{ padding:14px 16px 16px; }
+
+  .form-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+  }
+
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:10px 12px;
+    border-radius: 14px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(10,12,14,.62);
+  }
+  .field label{ font-size:11px; color: var(--muted); }
+  .field textarea{
+    background: transparent;
+    border:none;
+    outline:none;
+    color: var(--text);
+    font-size:16px;
+    font-weight:900;
+    letter-spacing:.2px;
+    padding:0;
+    resize:none;
+    min-height:72px;
+    line-height:1.35;
+    overflow:hidden;
+  }
+  .field input::placeholder{ color: rgba(161,167,179,.55); }
+
+  .field select{
+    background: transparent;
+    border:none;
+    outline:none;
+    color: var(--text);
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.2px;
+  }
+
+  .span-2{ grid-column: 1 / -1; }
+
+  .modal-actions{
+    margin-top:12px;
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+
+  .hint{
+    margin-top:10px;
+    font-size:12px;
+    color: var(--muted);
+    line-height:1.35;
+  }
+
+  @media (max-width: 720px){
+    body{ padding:16px 12px; }
+
+    .topbar{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "brand balance"
+        "menu menu";
+      gap:12px;
+      align-items:center;
+    }
+    .brand{ grid-area: brand; min-width:0; }
+    .menu{ grid-area: menu; }
+    .mini-balance{ grid-area: balance; width:auto; }
+
+    .menu a{ width:100%; white-space:normal; }
+
+    .menu{
+      width:100%;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      justify-content:stretch;
+      grid-auto-rows: 52px;
+    }
+    .menu a{
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:0 10px;
+      white-space:normal;
+      line-height:1.1;
+    }
+
+    .btn{
+      width:100%;
+      justify-self:stretch;
+      padding:12px 14px;
+      border-radius: 16px;
+    }
+
+    .form-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* ===== mini balance (one block) ===== */
+  .mini-balance{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(12,14,16,.70);
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+    min-width: 120px;
+  }
+  .mini-balance:hover{
+    background: rgba(18,20,22,.86);
+    border-color: rgba(255,255,255,.18);
+  }
+  .mini-balance:active{ transform: translateY(1px); }
+
+  .mini-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .mini-label{
+    font-size:11px;
+    color: var(--muted);
+    font-weight:700;
+  }
+  .mini-cur{
+    font-size:11px;
+    color: rgba(255,255,255,.80);
+    font-weight:900;
+  }
+  .mini-value{
+    font-size:14px;
+    font-weight:900;
+    letter-spacing:.2px;
+    font-variant-numeric: tabular-nums;
+    white-space:nowrap;
+  }
+
+  /* iOS: чтобы не было автозума при фокусе */
+  .inline-editor input,
+  .field input,
+  input[type="datetime-local"],
+  input[type="text"],
+  input[type="number"]{
+    font-size:16px;
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  /* ===== inline status picker (всплывает под статусом) ===== */
+  .status-pop{
+    position: fixed;           /* важно: чтобы работало при скролле */
+    z-index: 2000;
+    display:none;
+
+    min-width: 220px;
+    padding: 6px;
+
+    border-radius: 14px;
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(12,14,16,.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 60px rgba(0,0,0,.65);
+  }
+
+  .status-pop.open{ display:block; }
+
+  .status-pop button{
+    width:100%;
+    text-align:left;
+
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(18,20,22,.35);
+    color: var(--text);
+
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.2px;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    cursor:pointer;
+  }
+
+  .status-pop button + button{ margin-top:6px; }
+
+  .status-pop button:hover{
+    background: rgba(18,20,22,.70);
+    border-color: rgba(255,255,255,.18);
+  }
+
+  .status-pop .s-dot{
+    width:8px;height:8px;border-radius:50%;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.10);
+  }
+  .status-pop .s-success .s-dot{ background: var(--ok);   box-shadow: 0 0 0 4px rgba(34,197,94,.16); }
+  .status-pop .s-pending .s-dot{ background: var(--warn); box-shadow: 0 0 0 4px rgba(245,158,11,.18); }
+  .status-pop .s-error   .s-dot{ background: var(--danger); box-shadow: 0 0 0 4px rgba(239,68,68,.18); }
+
+  /* ===== MODAL FIX (iOS / не обрезается + ровно) ===== */
+
+  /* бекдроп всегда может скроллиться */
+  .modal-backdrop{
+    align-items: flex-start;          /* не по центру, чтобы низ не обрезало */
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+
+    /* нормальные отступы с safe-area */
+    padding:
+      calc(env(safe-area-inset-top) + 16px)
+      12px
+      calc(env(safe-area-inset-bottom) + 16px);
+  }
+
+  /* сама модалка — колонка, с ограничением по высоте */
+  .modal{
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* тело модалки скроллится */
+  .modal-body{
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* чтобы кнопки всегда были видны (липнут к низу внутри модалки) */
+  .modal-actions{
+    position: sticky;
+    bottom: 0;
+    margin-top: 12px;
+    padding-top: 12px;
+
+    /* легкая подложка, чтобы красиво смотрелось поверх контента */
+    background: linear-gradient(180deg, rgba(18,20,22,0), rgba(10,12,14,.88) 35%);
+  }
+
+  /* ===== ровная высота полей ===== */
+  .field{
+    min-height: 68px;                 /* одинаковая высота карточек */
+    justify-content: center;
+  }
+
+  .field label{
+    line-height: 1;
+  }
+
+  .field input{
+    min-height: 22px;                 /* одинаковая высота строки ввода */
+    line-height: 22px;
+  }
+
+  /* ===== datetime-local: значение слева как у остальных ===== */
+  .field input[type="datetime-local"]{
+    width:100%;
+    display:block;
+    text-align:left;
+    padding-left: 0;
+    padding-right: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* iOS Safari: принудительно выравниваем внутренние части */
+  .field input[type="datetime-local"]::-webkit-datetime-edit{
+    text-align:left;
+  }
+
+  .field input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper{
+    display:flex;
+    justify-content:flex-start;
+  }
+
+  /* иногда помогает, если всё ещё “плывёт” */
+  .field input[type="datetime-local"]::-webkit-date-and-time-value{
+    text-align:left;
+    margin:0;
+  }
+
+  /* ===== BALANCE MODAL: ровно + одна кнопка ===== */
+  #balBackdrop .form-grid{
+    align-items: stretch; /* чтобы карточки не “плясали” */
+  }
+
+  #balBackdrop .modal-actions{
+    justify-content: stretch;
+  }
+
+  #balBackdrop .modal-actions .btn{
+    width:100%;
+    justify-self:stretch;
+    padding:14px 16px;
+    border-radius:16px;
+  }
+
+  /* ===== CHECK PAYMENT ===== */
+  .upload-box{
+    border:1px dashed rgba(255,255,255,.18);
+    background: rgba(10,12,14,.55);
+    border-radius: var(--radius);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .upload-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+
+  .filebtn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px 14px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(12,14,16,.78);
+    color: var(--text);
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:.2px;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .filebtn:hover{
+    transform: translateY(-1px);
+    background: rgba(18,20,22,.90);
+    border-color: rgba(255,255,255,.20);
+  }
+  .filebtn:active{ transform: translateY(1px); }
+
+  .hidden-file{
+    position:absolute;
+    left:-9999px;
+    width:1px;height:1px;
+    opacity:0;
+  }
+
+  .preview{
+    display:none;
+    width:100%;
+    border-radius: 14px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.25);
+  }
+  .preview.open{ display:block; }
+
+  .preview img{
+    width:100%;
+    height:auto;
+    display:block;
+  }
+
+  .small-muted{
+    font-size:12px;
+    color: var(--muted);
+    line-height:1.35;
+  }
+
+  /* ===== PLATFORMS ===== */
+  .paybox.platforms .payk{
+    color: var(--text);
+    font-weight: 900;
+  }
+  .paybox.platforms .payrow{
+    grid-template-columns: 1fr auto;
+  }
+
+  /* ===== PLATFORMS: одинаковая ширина статусов ===== */
+  #platformsBackdrop .paybox.platforms .status{
+    width: clamp(140px, 44vw, 180px); /* одинаково для Подключено/Отключено */
+    justify-content: center;          /* чтобы текст был по центру */
+  }
+
+  /* ===== SUPPORT CHAT ===== */
+  .support-chat{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    max-height:360px;
+    overflow:auto;
+    padding:12px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.08);
+    background:rgba(8,10,12,.55);
+  }
+
+  .msg{
+    max-width:85%;
+    padding:10px 12px;
+    border-radius:14px;
+    font-size:13px;
+    font-weight:800;
+    line-height:1.35;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .msg.user{
+    align-self:flex-end;
+    background:rgba(255,255,255,.12);
+  }
+
+  .msg.support{
+    align-self:flex-start;
+    background:rgba(239,68,68,.16);
+    color:#ffe1e1;
+  }
+
+  .support-send{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .support-send textarea{
+    width:100%;
+    min-height:80px;
+    resize:none;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(10,12,14,.62);
+    color:var(--text);
+    padding:12px;
+    font-size:16px;
+    font-weight:800;
+    outline:none;
+  }
+
+  .support-admin-list{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .support-admin-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(10,12,14,.62);
+  }
+
+  .support-admin-info{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    min-width:0;
+  }
+
+  .support-admin-title{
+    font-size:13px;
+    font-weight:900;
+  }
+
+  .support-admin-last{
+    font-size:12px;
+    color:var(--muted);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    max-width:190px;
+  }
+
+  .msg img{
+    max-width:100%;
+    border-radius:12px;
+    display:block;
+    margin-top:6px;
+  }
+
+  .msg-time{
+    display:block;
+    margin-top:6px;
+    font-size:11px;
+    opacity:.7;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .msg-time:hover{
+    text-decoration:underline;
+  }
+
+
+  .attach-preview{
+    display:none;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(10,12,14,.62);
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .attach-preview.open{
+    display:flex;
+  }
+
+  .attach-preview img{
+    width:42px;
+    height:42px;
+    object-fit:cover;
+    border-radius:10px;
+  }
+
+  .attach-preview button{
+    margin-left:auto;
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(239,68,68,.14);
+    color:#ffe1e1;
+    cursor:pointer;
+  }
+
+
+  /* ===== MODERN DARK FORM + STATUS BUTTON OVERRIDES ===== */
+  .modal{
+    background:
+      radial-gradient(520px 260px at 50% -10%, rgba(34,197,94,.08), transparent 60%),
+      linear-gradient(180deg, rgba(18,20,22,.96), rgba(7,9,11,.94));
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow: 0 24px 80px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+
+  .modal-head{
+    padding:16px 18px;
+    background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+  }
+
+  .modal-head h3{
+    font-size:14px;
+    font-weight:950;
+    letter-spacing:.55px;
+    text-transform:uppercase;
+  }
+
+  .form-grid{
+    gap:12px;
+  }
+
+  .field{
+    position:relative;
+    min-height:auto;
+    justify-content:flex-start;
+    padding:11px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.065);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)),
+      rgba(8,10,12,.62);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  }
+
+  .field:focus-within{
+    border-color:rgba(34,197,94,.30);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.05),
+      0 0 0 1px rgba(34,197,94,.16),
+      0 12px 28px rgba(0,0,0,.22);
+  }
+
+  .field label{
+    margin:0 2px;
+    font-size:10px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:.75px;
+    text-transform:uppercase;
+    color:rgba(243,244,246,.46);
+  }
+
+  .field input,
+  .field textarea,
+  .field select{
+    width:100%;
+    min-height:46px;
+    margin-top:2px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.075);
+    background:rgba(14,17,20,.76);
+    color:var(--text);
+    padding:13px 14px;
+    outline:none;
+    font-size:16px;
+    font-weight:850;
+    letter-spacing:.15px;
+    line-height:1.25;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .field textarea{
+    min-height:92px;
+    resize:none;
+    overflow:hidden;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus{
+    border-color:rgba(34,197,94,.48);
+    background:rgba(17,21,25,.92);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.05),
+      0 0 0 3px rgba(34,197,94,.10),
+      0 0 22px rgba(34,197,94,.08);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder{
+    color:rgba(243,244,246,.28);
+    font-weight:750;
+  }
+
+  input[type="datetime-local"]{
+    color-scheme:dark;
+  }
+
+  .modal-actions .btn,
+  .paybtn .btn{
+    min-height:48px;
+    border-radius:16px;
+    font-size:13px;
+    letter-spacing:.35px;
+  }
+
+  .btn.primary,
+  .paybtn .btn.primary{
+    border-color:rgba(34,197,94,.45);
+    background:linear-gradient(180deg, rgba(34,197,94,.28), rgba(22,163,74,.20));
+    color:#dcffe8;
+    box-shadow:0 14px 30px rgba(34,197,94,.12), inset 0 1px 0 rgba(255,255,255,.10);
+  }
+
+  .btn.primary:hover,
+  .paybtn .btn.primary:hover{
+    background:linear-gradient(180deg, rgba(34,197,94,.34), rgba(22,163,74,.24));
+    border-color:rgba(34,197,94,.62);
+  }
+
+  .btn.pending,
+  .paybtn .btn.pending{
+    border-color:var(--warnLine);
+    background:linear-gradient(180deg, rgba(245,158,11,.24), rgba(245,158,11,.13));
+    color:#fff3d6;
+    box-shadow:0 14px 30px rgba(245,158,11,.10), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+
+  .btn.danger,
+  .paybtn .btn.danger{
+    border-color:var(--dangerLine);
+    background:linear-gradient(180deg, rgba(239,68,68,.24), rgba(239,68,68,.13));
+    color:#ffe1e1;
+    box-shadow:0 14px 30px rgba(239,68,68,.10), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+
+  .btn.secondary{
+    border-color:rgba(255,255,255,.11);
+    background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+    color:rgba(243,244,246,.88);
+  }
+
+  .upload-box,
+  .support-chat,
+  .attach-preview{
+    background:rgba(8,10,12,.68);
+    border-color:rgba(255,255,255,.075);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  }
+
+  .filebtn{
+    border-radius:16px;
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+  }
+
+  .support-send textarea{
+    border-radius:16px;
+    background:rgba(14,17,20,.76);
+  }
+
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1 class="brand-title" id="secretOpen">Casino Panel</h1>
+          <p>Управление операциями</p>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="Меню">
+        <a href="#check" id="menuCheck">Проверить платеж</a>
+        <a href="#withdraw" id="menuWithdraw">Сделать вывод</a>
+        <a href="#platforms" id="menuPlatforms">Подключенные платформы</a>
+        <a href="#requisites" id="menuRequisites">Реквизиты</a>
+      </nav>
+
+      <div class="mini-balance" id="balanceOpen" title="Нажми, чтобы изменить баланс и валюту" role="button">
+        <div class="mini-top">
+          <span class="mini-label">Баланс</span>
+          <span class="mini-cur" id="balCur">RUB</span>
+        </div>
+        <div class="mini-value"><span id="balValue">0</span></div>
+      </div>
+    </header>
+
+    <div class="empty" id="emptyState">
+      Транзакций пока нет. Нажми <b>«Сделать вывод»</b> и добавь первую транзакцию.
+    </div>
+
+    <div class="tx-list" id="txList"></div>
+  </div>
+
+  <!-- MODAL: add transaction -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Добавить транзакцию</h3>
+        <button class="close" type="button" id="modalClose" aria-label="Закрыть">×</button>
+      </div>
+        <form id="txForm">
+          <div class="form-grid">
+            <div class="field span-2">
+              <label>Номер платежа</label>
+              <input id="fPayNo" inputmode="numeric" placeholder="Например: 9292" required />
+            </div>
+            <div class="field">
+              <label>Страна</label>
+              <input id="fCountry" list="dlCountry" placeholder="Россия / Украина" required />
+              <datalist id="dlCountry">
+                <option value="Россия"></option>
+                <option value="Украина"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label>Банк</label>
+              <input id="fBank" list="dlBank" placeholder="Сбербанк / Т Банк / MonoBank / PrivatBank" required />
+              <datalist id="dlBank">
+                <option value="Сбербанк"></option>
+                <option value="Т Банк"></option>
+                <option value="MonoBank"></option>
+                <option value="PrivatBank"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label>Казино</label>
+              <input id="fCasino" list="dlCasino" placeholder="Vavada / 1Win" required />
+              <datalist id="dlCasino">
+                <option value="Vavada"></option>
+                <option value="1Win"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label>ИП / ФЛП</label>
+              <input id="fIp" placeholder="Например: ИП: 1234567890" required />
+            </div>
+
+            <div class="field span-2">
+              <label>Дата и время</label>
+              <input id="fDate" type="datetime-local" required />
+            </div>
+
+            <div class="field">
+              <label>Сумма</label>
+              <input id="fAmount" type="number" placeholder="13000" min="0" step="1" required />
+            </div>
+
+            <div class="field">
+              <label>Остаток</label>
+              <input id="fRemainder" type="number" placeholder="60575" min="0" step="1" required />
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn primary" type="submit">Добавить транзакцию</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ SECRET MODAL -->
+  <div class="modal-backdrop" id="secretBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
+      <div class="modal-head">
+        <h3 id="secretTitle">Сервисное меню</h3>
+        <button class="close" type="button" id="secretClose" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="hint">
+          Скрытая функция. Используй аккуратно — действие необратимо.
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="field span-2">
+            <label>Результат проверки платежа</label>
+            <select id="checkMode">
+              <option value="success">Успешно</option>
+              <option value="error">Отклонено</option>
+            </select>
+          </div>
+
+          <div class="field span-2">
+            <label>Причина отказа (если отклонено)</label>
+            <textarea id="checkReason" rows="3" placeholder="Например: недостаточно средств"></textarea>          
+          </div>
+        </div>
+
+        <div class="support-admin-list" id="supportAdminList"></div>
+        <div class="modal-actions" style="margin-top:14px;">
+          <button class="btn secondary" type="button" id="secretCancel">Закрыть</button>
+          <button class="btn danger" type="button" id="btnClearAll">Удалить все транзакции</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ REQUISITES MODAL: form -->
+  <div class="modal-backdrop" id="reqFormBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reqFormTitle">
+      <div class="modal-head">
+        <h3 id="reqFormTitle">Реквизиты</h3>
+        <button class="close" type="button" id="reqFormClose" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="reqForm">
+          <div class="form-grid">
+
+            <!-- ✅ Номер платежа теперь тут -->
+            <div class="field span-2">
+              <label>Номер платежа</label>
+              <input id="rPayNo" inputmode="numeric" placeholder="Например: 123456" required />
+            </div>
+
+            <div class="field">
+              <label>Название банка</label>
+              <input id="rBank" placeholder="Например: Т Банк" required />
+            </div>
+
+            <div class="field">
+              <label>Номер карты</label>
+              <input id="rCard" inputmode="numeric" placeholder="0000 0000 0000 0000" required />
+            </div>
+
+            <div class="field">
+              <label>Сумма пополнения</label>
+              <input id="rAmount" type="number" min="0" step="1" placeholder="13000" required />
+            </div>
+
+            <div class="field">
+              <label>Время на оплату (минут)</label>
+              <input id="rMinutes" type="number" min="1" step="1" placeholder="10" required />
+            </div>
+
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn primary" type="submit">Добавить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ REQUISITES MODAL: display + timer -->
+  <div class="modal-backdrop" id="reqShowBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reqShowTitle">
+      <div class="modal-head">
+        <h3 id="reqShowTitle">Реквизиты для привязки карты</h3>
+        <button class="close" type="button" id="reqShowClose" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="paybox" aria-label="Реквизиты">
+        <div class="payrow">
+          <span class="payk">Номер платежа:</span>
+          <span class="payv" id="showPay">—</span>
+        </div>
+
+        <div class="payrow">
+          <span class="payk">Банк:</span>
+          <span class="payv" id="showBank">—</span>
+        </div>
+
+        <div class="payrow">
+          <span class="payk">Реквизиты:</span>
+          <span class="payv" id="showCard">—</span>
+        </div>
+
+        <div class="payrow">
+          <span class="payk">Сумма:</span>
+          <span class="payv" id="showAmount">—</span>
+        </div>
+
+        <div class="payrow">
+          <span class="payk">Время:</span>
+          <span class="payv" id="showTimer">00:00</span>
+        </div>
+
+        <div class="paybtn">
+          <button class="btn primary" type="button" id="reqShowOk">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ BALANCE MODAL -->
+  <div class="modal-backdrop" id="balBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="balTitle">
+      <div class="modal-head">
+        <h3 id="balTitle">Баланс и валюта</h3>
+        <button class="close" type="button" id="balClose" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="balForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Баланс</label>
+              <input id="balInput" type="number" step="1" min="0" placeholder="Например: 10000" required />
+            </div>
+
+            <div class="field">
+              <label>Валюта</label>
+              <input id="curInput" list="dlCur" placeholder="RUB" required />
+              <datalist id="dlCur">
+                <option value="RUB"></option>
+                <option value="USD"></option>
+                <option value="EUR"></option>
+                <option value="UAH"></option>
+                <option value="KZT"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn primary" type="submit">Сохранить</button>
+          </div>
+        </form>
+
+        <div class="hint">Нажми на «Баланс» или «Валюта» вверху, чтобы быстро изменить.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ CHECK PAYMENT MODAL -->
+<div class="modal-backdrop" id="checkBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkTitle">
+    <div class="modal-head">
+      <h3 id="checkTitle">Проверить платеж</h3>
+      <button class="close" type="button" id="checkClose" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="upload-box">
+        <div class="small-muted">
+          Вставьте скриншот оплаты (из галереи). После этого нажмите «Проверить».
+        </div>
+
+        <div class="upload-row">
+          <label class="filebtn" for="checkFile">Выбрать фото</label>
+          <input class="hidden-file" id="checkFile" type="file" accept="image/*" />
+        </div>
+
+        <div class="preview" id="checkPreview">
+          <img id="checkImg" alt="Скриншот оплаты" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn primary" type="button" id="checkBtn" disabled>Проверить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ CHECK RESULT MODAL -->
+<div class="modal-backdrop" id="checkOkBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkOkTitle">
+    <div class="modal-head">
+      <h3 id="checkOkTitle">Результат</h3>
+      <button class="close" type="button" id="checkOkClose" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="paybox">
+        <div class="payrow">
+          <span class="payk">Статус:</span>
+          <span class="payv check-result-text" style="color:#d6ffe4;">Карта успешно привязана</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn primary" type="button" id="checkOkBtn">Ок</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ SUPPORT CHAT MODAL -->
+<div class="modal-backdrop" id="supportBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Чат с техподдержкой</h3>
+      <button class="close" type="button" id="supportClose" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="supportChat" class="support-chat"></div>
+
+      <div class="support-send">
+        <textarea id="supportText" placeholder="Напишите сообщение..."></textarea>
+        <input class="hidden-file" id="supportFile" type="file" accept="image/*" />
+        <label class="filebtn" for="supportFile">Прикрепить фото</label>
+
+        <div class="attach-preview" id="supportAttachPreview">
+          <img id="supportAttachImg" alt="">
+          <span id="supportAttachName">Фото прикреплено</span>
+          <button type="button" id="supportAttachClear">×</button>
+        </div>
+
+        <button class="btn primary" type="button" id="supportSend">Отправить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ SUPPORT ADMIN MODAL -->
+<div class="modal-backdrop" id="supportAdminBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="supportAdminTitle">Ответ техподдержки</h3>
+      <button class="close" type="button" id="supportAdminClose" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="supportAdminChat" class="support-chat"></div>
+
+      <div class="support-send">
+        <textarea id="supportAdminText" placeholder="Ответ от техподдержки..."></textarea>
+        <input class="hidden-file" id="supportAdminFile" type="file" accept="image/*" />
+        <label class="filebtn" for="supportAdminFile">Прикрепить фото</label>
+
+        <div class="attach-preview" id="supportAdminAttachPreview">
+          <img id="supportAdminAttachImg" alt="">
+          <span id="supportAdminAttachName">Фото прикреплено</span>
+          <button type="button" id="supportAdminAttachClear">×</button>
+        </div>
+
+        <button class="btn danger" type="button" id="supportAdminSend">Ответить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ PLATFORMS MODAL -->
+<div class="modal-backdrop" id="platformsBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="platformsTitle">
+    <div class="modal-head">
+      <h3 id="platformsTitle">Подключенные платформы</h3>
+      <button class="close" type="button" id="platformsClose" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="paybox platforms" id="platformsList" aria-label="Список платформ"></div>
+    </div>
+  </div>
+</div>
+
+  <script>
+    const STATUS_LABEL = {
+      success: "Успешно",
+      pending: "В обработке",
+      error: "Ошибка",
+    };
+
+    // ====== Inline status popover (под статусом) ======
+    let statusActiveTxId = null;
+    let statusAnchorEl = null;
+
+    const statusPop = document.createElement("div");
+    statusPop.className = "status-pop";
+    statusPop.innerHTML = `
+      <button type="button" class="s-success" data-status="success">
+        <span class="s-dot" aria-hidden="true"></span> Успешно
+      </button>
+      <button type="button" class="s-pending" data-status="pending">
+        <span class="s-dot" aria-hidden="true"></span> В обработке
+      </button>
+      <button type="button" class="s-error" data-status="error">
+        <span class="s-dot" aria-hidden="true"></span> Ошибка
+      </button>
+    `;
+    document.body.appendChild(statusPop);
+
+    function closeStatusPop(){
+      statusPop.classList.remove("open");
+      statusActiveTxId = null;
+      statusAnchorEl = null;
+    }
+
+    function openStatusPop(anchorEl, txId){
+      statusAnchorEl = anchorEl;
+      statusActiveTxId = txId;
+
+      statusPop.classList.add("open");
+
+      const r = anchorEl.getBoundingClientRect();
+      const gap = 8;
+
+      let left = r.right - statusPop.offsetWidth;
+      left = Math.max(12, Math.min(left, window.innerWidth - statusPop.offsetWidth - 12));
+
+      let top = r.bottom + gap;
+
+      const popH = statusPop.offsetHeight;
+      if(top + popH > window.innerHeight - 12){
+        top = Math.max(12, r.top - gap - popH);
+      }
+
+      statusPop.style.left = `${left}px`;
+      statusPop.style.top = `${top}px`;
+    }
+
+    const txList = document.getElementById("txList");
+    const emptyState = document.getElementById("emptyState");
+
+    const menuCheck = document.getElementById("menuCheck");
+    const menuWithdraw = document.getElementById("menuWithdraw");
+    const menuPlatforms = document.getElementById("menuPlatforms");
+    const menuRequisites = document.getElementById("menuRequisites");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalClose = document.getElementById("modalClose");
+
+    const form = document.getElementById("txForm");
+    const fCountry = document.getElementById("fCountry");
+    const fPayNo = document.getElementById("fPayNo");
+    const fBank = document.getElementById("fBank");
+    const fCasino = document.getElementById("fCasino");
+    const fIp = document.getElementById("fIp");
+    const fDate = document.getElementById("fDate");
+    const fAmount = document.getElementById("fAmount");
+    const fRemainder = document.getElementById("fRemainder");
+
+    // secret
+    const secretOpen = document.getElementById("secretOpen");
+    const secretBackdrop = document.getElementById("secretBackdrop");
+    const secretClose = document.getElementById("secretClose");
+    const secretCancel = document.getElementById("secretCancel");
+    const btnClearAll = document.getElementById("btnClearAll");
+    const CHECK_KEY = "check_settings_v1";
+
+    const checkMode = document.getElementById("checkMode");
+    const checkReason = document.getElementById("checkReason");
+
+    function autoResizeTextarea(el){
+      if(!el) return;
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }
+
+    checkReason.addEventListener("input", () => {
+      autoResizeTextarea(checkReason);
+    });
+
+    function loadCheckSettings(){
+      try{
+        const raw = localStorage.getItem(CHECK_KEY);
+        if(!raw) return { mode:"success", reason:"" };
+        return JSON.parse(raw);
+      } catch {
+        return { mode:"success", reason:"" };
+      }
+    }
+
+    function saveCheckSettings(v){
+      localStorage.setItem(CHECK_KEY, JSON.stringify(v));
+    }
+
+    let checkSettings = loadCheckSettings();
+
+    // requisites modals
+    const reqFormBackdrop = document.getElementById("reqFormBackdrop");
+    const reqFormClose = document.getElementById("reqFormClose");
+    const reqForm = document.getElementById("reqForm");
+
+    const rBank = document.getElementById("rBank");
+    const rCard = document.getElementById("rCard");
+    const rAmount = document.getElementById("rAmount");
+    const rMinutes = document.getElementById("rMinutes");
+    const rPayNo = document.getElementById("rPayNo");
+
+    const reqShowBackdrop = document.getElementById("reqShowBackdrop");
+    const reqShowClose = document.getElementById("reqShowClose");
+    const reqShowOk = document.getElementById("reqShowOk");
+    const showPay = document.getElementById("showPay");
+    const showBank = document.getElementById("showBank");
+    const showCard = document.getElementById("showCard");
+    const showAmount = document.getElementById("showAmount");
+    const showTimer = document.getElementById("showTimer");
+
+    // ====== Balance / Currency ======
+    const BAL_KEY = "admin_balance_v1";
+
+    const balanceOpen = document.getElementById("balanceOpen");
+    const balValue = document.getElementById("balValue");
+    const balCur = document.getElementById("balCur");
+
+    const balBackdrop = document.getElementById("balBackdrop");
+    const balClose = document.getElementById("balClose");
+    const balForm = document.getElementById("balForm");
+    const balInput = document.getElementById("balInput");
+    const curInput = document.getElementById("curInput");
+
+    // ====== Check payment ======
+    const checkBackdrop = document.getElementById("checkBackdrop");
+    const checkClose = document.getElementById("checkClose");
+    const checkFile = document.getElementById("checkFile");
+    const checkPreview = document.getElementById("checkPreview");
+    const checkImg = document.getElementById("checkImg");
+    const checkBtn = document.getElementById("checkBtn");
+
+    const checkOkBackdrop = document.getElementById("checkOkBackdrop");
+    const checkOkClose = document.getElementById("checkOkClose");
+    const checkOkBtn = document.getElementById("checkOkBtn");
+
+    // ====== Support chat ======
+    const SUPPORT_KEY = "support_chats_v1";
+
+    const supportBackdrop = document.getElementById("supportBackdrop");
+    const supportClose = document.getElementById("supportClose");
+    const supportChat = document.getElementById("supportChat");
+    const supportText = document.getElementById("supportText");
+    const supportSend = document.getElementById("supportSend");
+    const supportFile = document.getElementById("supportFile");
+    const supportAttachPreview = document.getElementById("supportAttachPreview");
+    const supportAttachImg = document.getElementById("supportAttachImg");
+    const supportAttachName = document.getElementById("supportAttachName");
+    const supportAttachClear = document.getElementById("supportAttachClear");
+
+    let activeSupportTxId = null;
+
+    const supportAdminList = document.getElementById("supportAdminList");
+    const supportAdminBackdrop = document.getElementById("supportAdminBackdrop");
+    const supportAdminClose = document.getElementById("supportAdminClose");
+    const supportAdminChat = document.getElementById("supportAdminChat");
+    const supportAdminText = document.getElementById("supportAdminText");
+    const supportAdminSend = document.getElementById("supportAdminSend");
+    const supportAdminFile = document.getElementById("supportAdminFile");
+    const supportAdminAttachPreview = document.getElementById("supportAdminAttachPreview");
+    const supportAdminAttachImg = document.getElementById("supportAdminAttachImg");
+    const supportAdminAttachName = document.getElementById("supportAdminAttachName");
+    const supportAdminAttachClear = document.getElementById("supportAdminAttachClear");
+    const supportAdminTitle = document.getElementById("supportAdminTitle");
+
+    let activeAdminSupportTxId = null;
+
+    function loadSupportChats(){
+      try{
+        return JSON.parse(localStorage.getItem(SUPPORT_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSupportChats(chats){
+      localStorage.setItem(SUPPORT_KEY, JSON.stringify(chats));
+    }
+
+    function chatTimeNow(){
+      const d = new Date();
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function fileToBase64(file){
+      return new Promise((resolve) => {
+        if(!file) return resolve("");
+
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderMessagesTo(box, messages, txId){
+      box.innerHTML = "";
+
+      messages.forEach((m, index) => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.from;
+
+        if(m.text){
+          const text = document.createElement("div");
+          text.textContent = m.text;
+          div.appendChild(text);
+        }
+
+        if(m.img){
+          const img = document.createElement("img");
+          img.src = m.img;
+          div.appendChild(img);
+        }
+
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = m.time || "00:00";
+        time.dataset.txid = txId;
+        time.dataset.index = index;
+        div.appendChild(time);
+
+        box.appendChild(div);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function editMessageTime(txId, index){
+      const chats = loadSupportChats();
+      const msg = chats[txId]?.[index];
+      if(!msg) return;
+
+      const next = prompt("Изменить время:", msg.time || "00:00");
+      if(!next) return;
+
+      msg.time = next.trim();
+      saveSupportChats(chats);
+
+      if(activeSupportTxId === txId) renderSupportChat();
+      if(activeAdminSupportTxId === txId) renderSupportAdminChat();
+      renderSupportAdminList();
+    }
+
+    function renderSupportChat(){
+      const chats = loadSupportChats();
+      const messages = chats[activeSupportTxId] || [];
+      renderMessagesTo(supportChat, messages, activeSupportTxId);
+    }
+
+    function openSupportChat(txId){
+      activeSupportTxId = txId;
+      renderSupportChat();
+      supportText.value = "";
+      clearAttachPreview(supportFile, supportAttachPreview, supportAttachImg);
+      supportBackdrop.classList.add("open");
+      supportBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSupportChat(){
+      supportBackdrop.classList.remove("open");
+      supportBackdrop.setAttribute("aria-hidden", "true");
+      activeSupportTxId = null;
+    }
+
+    function getTxById(txId){
+      return txData.find(t => t.txId === txId);
+    }
+
+    function renderSupportAdminList(){
+      if(!supportAdminList) return;
+
+      const chats = loadSupportChats();
+      const ids = Object.keys(chats).filter(id => Array.isArray(chats[id]) && chats[id].length > 0);
+
+      supportAdminList.innerHTML = "";
+
+      if(ids.length === 0){
+        supportAdminList.innerHTML = `
+          <div class="hint">Активных чатов с техподдержкой пока нет.</div>
+        `;
+        return;
+      }
+
+      ids.forEach(txId => {
+        const tx = getTxById(txId);
+        const messages = chats[txId] || [];
+        const last = messages[messages.length - 1];
+
+        const item = document.createElement("div");
+        item.className = "support-admin-item";
+
+        item.innerHTML = `
+          <div class="support-admin-info">
+            <div class="support-admin-title">Операция №${tx?.payNo || txId}</div>
+            <div class="support-admin-last">${last?.text || "Новое обращение"}</div>
+          </div>
+
+          <div style="display:flex; gap:6px; flex:0 0 auto;">
+            <button class="btn danger" type="button" data-admin-support="${txId}">
+              Ответить
+            </button>
+
+            <button class="btn secondary" type="button" data-admin-delete="${txId}" title="Удалить чат">
+              ✕
+            </button>
+          </div>
+        `;
+
+        supportAdminList.appendChild(item);
+      });
+    }
+
+    function renderSupportAdminChat(){
+      const chats = loadSupportChats();
+      const messages = chats[activeAdminSupportTxId] || [];
+      renderMessagesTo(supportAdminChat, messages, activeAdminSupportTxId);
+    }
+
+    function openSupportAdmin(txId){
+      activeAdminSupportTxId = txId;
+
+      const tx = getTxById(txId);
+      supportAdminTitle.textContent = `Ответ техподдержки — операция №${tx?.payNo || txId}`;
+
+      renderSupportAdminChat();
+      supportAdminText.value = "";
+      clearAttachPreview(supportAdminFile, supportAdminAttachPreview, supportAdminAttachImg);
+
+      supportAdminBackdrop.classList.add("open");
+      supportAdminBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSupportAdmin(){
+      supportAdminBackdrop.classList.remove("open");
+      supportAdminBackdrop.setAttribute("aria-hidden", "true");
+      activeAdminSupportTxId = null;
+    }
+
+    // ====== Platforms ======
+    const PLAT_KEY = "admin_platforms_v1";
+
+    const platformsBackdrop = document.getElementById("platformsBackdrop");
+    const platformsClose = document.getElementById("platformsClose");
+    const platformsList = document.getElementById("platformsList");
+
+    const PLATFORMS = [
+      "1Win",
+      "1xBet",
+      "Vavada",
+      "Stake",
+      "1xSlots",
+      "Vulkan Vegas",
+      "Starda",
+    ];
+
+    // state: { "1Win": "success" | "error", ... }
+    function loadPlatforms(){
+      try{
+        const raw = localStorage.getItem(PLAT_KEY);
+        if(raw){
+          const v = JSON.parse(raw);
+          if(v && typeof v === "object") return v;
+        }
+      } catch {}
+      // по умолчанию все подключены
+      const def = {};
+      PLATFORMS.forEach(n => def[n] = "success");
+      return def;
+    }
+
+    function savePlatforms(st){
+      try{ localStorage.setItem(PLAT_KEY, JSON.stringify(st)); } catch {}
+    }
+
+    let platState = loadPlatforms();
+
+    // popover (как у транзакций, но только 2 пункта)
+    let platActiveName = null;
+    let platAnchorEl = null;
+
+    const platPop = document.createElement("div");
+    platPop.className = "status-pop";
+    platPop.innerHTML = `
+      <button type="button" class="s-success" data-pst="success">
+        <span class="s-dot" aria-hidden="true"></span> Подключено
+      </button>
+      <button type="button" class="s-error" data-pst="error">
+        <span class="s-dot" aria-hidden="true"></span> Ошибка
+      </button>
+    `;
+    document.body.appendChild(platPop);
+
+    function closePlatPop(){
+      platPop.classList.remove("open");
+      platActiveName = null;
+      platAnchorEl = null;
+    }
+
+    function openPlatPop(anchorEl, name){
+      platAnchorEl = anchorEl;
+      platActiveName = name;
+
+      platPop.classList.add("open");
+
+      const r = anchorEl.getBoundingClientRect();
+      const gap = 8;
+
+      let left = r.right - platPop.offsetWidth;
+      left = Math.max(12, Math.min(left, window.innerWidth - platPop.offsetWidth - 12));
+
+      let top = r.bottom + gap;
+
+      const popH = platPop.offsetHeight;
+      if(top + popH > window.innerHeight - 12){
+        top = Math.max(12, r.top - gap - popH);
+      }
+
+      platPop.style.left = `${left}px`;
+      platPop.style.top = `${top}px`;
+    }
+
+    function renderPlatforms(){
+      platformsList.innerHTML = "";
+
+      PLATFORMS.forEach((name) => {
+        const st = platState[name] || "success"; // success=подключено, error=отключено
+        const label = st === "success" ? "Подключено" : "Ошибка";
+
+        const row = document.createElement("div");
+        row.className = "payrow";
+        row.innerHTML = `
+          <span class="payk">${name}</span>
+          <span class="status ${st}" data-plat="${name}" role="button" aria-label="Изменить статус платформы">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="st-text">${label}</span>
+          </span>
+        `;
+        platformsList.appendChild(row);
+      });
+    }
+
+    function openPlatforms(){
+      renderPlatforms();
+      platformsBackdrop.classList.add("open");
+      platformsBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closePlatforms(){
+      platformsBackdrop.classList.remove("open");
+      platformsBackdrop.setAttribute("aria-hidden", "true");
+      closePlatPop();
+    }
+
+    function setPlatformStatus(name, st){
+      platState[name] = st;
+      savePlatforms(platState);
+      renderPlatforms();
+    }
+
+    let checkObjectUrl = null;
+
+    function openCheck(){
+      checkBtn.disabled = true;
+      checkPreview.classList.remove("open");
+      checkImg.removeAttribute("src");
+      if(checkObjectUrl){ URL.revokeObjectURL(checkObjectUrl); checkObjectUrl = null; }
+      checkFile.value = "";
+
+      checkBackdrop.classList.add("open");
+      checkBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCheck(){
+      checkBackdrop.classList.remove("open");
+      checkBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function openCheckOk(){
+      checkOkBackdrop.classList.add("open");
+      checkOkBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCheckOk(){
+      checkOkBackdrop.classList.remove("open");
+      checkOkBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function loadBal(){
+      try{
+        const raw = localStorage.getItem(BAL_KEY);
+        if(!raw) return { amount: 0, cur: "RUB" };
+        const v = JSON.parse(raw);
+        return { amount: Number(v.amount) || 0, cur: (v.cur || "RUB").toUpperCase() };
+      } catch {
+        return { amount: 0, cur: "RUB" };
+      }
+    }
+
+    function saveBal(v){
+      try{ localStorage.setItem(BAL_KEY, JSON.stringify(v)); } catch {}
+    }
+
+    let balState = loadBal();
+
+    function formatNum(n){
+      const s = String(n ?? "");
+      return s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+    function pad2(n){ return String(n).padStart(2, "0"); }
+
+    function renderBal(){
+      balValue.textContent = formatNum(balState.amount);
+      balCur.textContent = balState.cur;
+    }
+
+    function openBalModal(){
+      balInput.value = String(balState.amount ?? 0);
+      curInput.value = balState.cur;
+      balBackdrop.classList.add("open");
+      balBackdrop.setAttribute("aria-hidden", "false");
+      setTimeout(() => balInput.focus(), 0);
+    }
+
+    function closeBalModal(){
+      balBackdrop.classList.remove("open");
+      balBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    renderBal();
+
+    let reqTimerInterval = null;
+    let reqEndsAtMs = null;
+    let reqPaymentNo = "";
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const txIdUpTo5 = () => String(randInt(1, 99999));
+
+    function dtLocalToRu(dtLocal){
+      const d = new Date(dtLocal);
+      if (Number.isNaN(d.getTime())) return dtLocal;
+
+      const dd = pad2(d.getDate());
+      const mm = pad2(d.getMonth() + 1);
+      const yyyy = d.getFullYear();
+      const hh = pad2(d.getHours());
+      const mi = pad2(d.getMinutes());
+      return `${dd}.${mm}.${yyyy} ${hh}:${mi}`;
+    }
+
+    // ✅ ru "dd.mm.yyyy hh:mm" -> "yyyy-mm-ddThh:mm" for datetime-local
+    function ruToDtLocal(ru){
+      const s = String(ru || "").trim();
+      const m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})$/);
+      if(!m) return "";
+      const [, dd, mm, yyyy, hh, mi] = m;
+      return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+    }
+
+    // ====== INLINE EDIT ======
+    const NUMBER_FIELDS = new Set(["amount","remainder"]);
+    const EDIT_FIELDS = new Set(["payNo","bank","casino","ip","dateTime","amount","remainder"]);
+
+    let activeEditor = null; // { wrapEl, restoreSpan, inputEl, panelEl, txId, field }
+
+    function renderValueText(field, tx){
+      if(field === "amount") return formatNum(tx.amount);
+      if(field === "remainder") return formatNum(tx.remainder);
+      return (tx[field] ?? "—") || "—";
+    }
+
+    function rawValue(field, tx){
+      if(NUMBER_FIELDS.has(field)) return String(tx[field] ?? 0);
+      return String(tx[field] ?? "");
+    }
+
+    function setActions(panelEl, on){
+      const actions = panelEl?.querySelector(".edit-actions");
+      if(!actions) return;
+      actions.classList.toggle("open", !!on);
+    }
+
+    function closeActiveEditor(){
+      if(!activeEditor) return;
+      const { wrapEl, restoreSpan, panelEl } = activeEditor;
+      if(wrapEl && restoreSpan && wrapEl.parentNode){
+        wrapEl.replaceWith(restoreSpan);
+      }
+      if(panelEl) setActions(panelEl, false);
+      activeEditor = null;
+    }
+
+    function makeEditableSpan(txId, field, text){
+      const sp = document.createElement("span");
+      sp.className = "payv editable";
+      sp.dataset.txid = txId;
+      sp.dataset.field = field;
+      sp.textContent = text;
+      sp.title = "Нажми, чтобы изменить";
+      return sp;
+    }
+
+    function focusEnd(inp){
+      const v = inp.value ?? "";
+      const len = String(v).length;
+
+      setTimeout(() => {
+        try{ inp.focus({ preventScroll: true }); } catch { inp.focus(); }
+        try{ inp.setSelectionRange(len, len); } catch {}
+      }, 0);
+    }
+
+    function openDatePicker(inp){
+      setTimeout(() => {
+        try{ inp.focus({ preventScroll: true }); } catch { inp.focus(); }
+        try{ inp.showPicker?.(); } catch {}
+      }, 0);
+    }
+
+    function commitActive(){
+      if(!activeEditor) return;
+
+      const { inputEl: inp, txId, field, wrapEl: wrap, panelEl } = activeEditor;
+      const idx = txData.findIndex(t => t.txId === txId);
+      if(idx === -1){ closeActiveEditor(); return; }
+
+      let val = inp.value;
+
+      if(field === "dateTime"){
+        if(!val) return;
+        txData[idx][field] = dtLocalToRu(val);
+      } else if(NUMBER_FIELDS.has(field)){
+        const num = Number(String(val).replace(/\s+/g,""));
+        if(Number.isNaN(num) || num < 0) return;
+        txData[idx][field] = num;
+      } else {
+        val = String(val ?? "").trim();
+        txData[idx][field] = val;
+      }
+
+      saveTx(txData);
+
+      const newSpan = makeEditableSpan(txId, field, renderValueText(field, txData[idx]));
+      wrap.replaceWith(newSpan);
+      setActions(panelEl, false);
+      activeEditor = null;
+    }
+
+    function startInlineEdit(spanEl){
+      const txId = spanEl.dataset.txid;
+      const field = spanEl.dataset.field;
+
+      if(!txId || !field || !EDIT_FIELDS.has(field)) return;
+
+      closeActiveEditor();
+
+      const tx = txData.find(t => t.txId === txId);
+      if(!tx) return;
+
+      const wrap = document.createElement("div");
+      wrap.className = "inline-editor";
+
+      const inp = document.createElement("input");
+
+      if(field === "dateTime"){
+        inp.type = "datetime-local";
+        inp.step = "60";
+        inp.value = ruToDtLocal(tx.dateTime) || "";
+      } else {
+        inp.value = rawValue(field, tx);
+
+        if(NUMBER_FIELDS.has(field)){
+          inp.type = "text";
+          inp.inputMode = "numeric";
+          inp.autocomplete = "off";
+        } else {
+          inp.type = "text";
+          inp.autocomplete = "off";
+        }
+      }
+
+      wrap.appendChild(inp);
+
+      const restoreSpan = spanEl;
+      spanEl.replaceWith(wrap);
+
+      const panelEl = wrap.closest(".panel");
+      if(panelEl) setActions(panelEl, true);
+
+      activeEditor = { wrapEl: wrap, restoreSpan, inputEl: inp, panelEl, txId, field };
+
+      inp.addEventListener("keydown", (e) => {
+        if(e.key === "Enter"){ e.preventDefault(); commitActive(); }
+        if(e.key === "Escape"){ e.preventDefault(); closeActiveEditor(); }
+      });
+
+      if(field === "dateTime"){
+        // ✅ сразу открываем меню выбора даты/времени
+        openDatePicker(inp);
+        // если юзер тыкнет ещё раз — тоже покажем picker
+        inp.addEventListener("click", () => { try{ inp.showPicker?.(); } catch {} });
+      } else {
+        focusEnd(inp);
+      }
+    }
+
+    function createPanel(tx){
+      const panel = document.createElement("section");
+      panel.className = "panel";
+
+      const st = tx.status || "success";
+
+      panel.innerHTML = `
+        <div class="panel-head">
+          <div class="titles">
+            <h2>Детали операции</h2>
+          </div>
+
+          <div class="head-right">
+            <div class="edit-actions" aria-label="Подтверждение правки">
+              <button class="iconbtn" type="button" data-act="cancel" title="Отмена" aria-label="Отмена">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M6 6L18 18"/><path d="M18 6L6 18"/>
+                </svg>
+              </button>
+              <button class="iconbtn" type="button" data-act="save" title="Сохранить" aria-label="Сохранить">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="status ${st}" data-txid="${tx.txId}" role="button" aria-label="Изменить статус">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="st-text">${STATUS_LABEL[st] || "Успешно"}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="paybox" aria-label="Данные платежа">
+          <div class="payrow">
+            <span class="payk">Номер платежа:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="payNo" title="Нажми, чтобы изменить">${tx.payNo || "—"}</span>
+          </div>
+
+          <div class="payrow">
+            <span class="payk">Банк:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="bank" title="Нажми, чтобы изменить">${tx.bank}</span>
+          </div>
+
+          <div class="payrow">
+            <span class="payk">Казино:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="casino" title="Нажми, чтобы изменить">${tx.casino}</span>
+          </div>
+
+          <div class="payrow">
+            <span class="payk">ИП/ФЛП:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="ip" title="Нажми, чтобы изменить">${tx.ip}</span>
+          </div>
+
+          <div class="payrow">
+            <span class="payk">Дата:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="dateTime" title="Нажми, чтобы изменить">${tx.dateTime}</span>
+          </div>
+
+          <div class="payrow">
+            <span class="payk">Сумма:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="amount" title="Нажми, чтобы изменить">${formatNum(tx.amount)}</span>
+          </div>
+
+          <div class="payrow">
+            <span class="payk">Остаток:</span>
+            <span class="payv editable" data-txid="${tx.txId}" data-field="remainder" title="Нажми, чтобы изменить">${formatNum(tx.remainder)}</span>
+          </div>
+
+          <div class="paybtn">
+            ${
+              st === "error"
+                ? `<button class="btn danger support-btn" type="button" data-support-tx="${tx.txId}">
+                     Связь с техподдержкой
+                   </button>`
+                : st === "pending"
+                ? `<button class="btn pending" type="button" disabled>
+                     Транзакция в обработке
+                   </button>`
+                : `<button class="btn primary" type="button" data-next-part="${tx.txId}">
+                     Следующая часть
+                   </button>`
+            }
+          </div>
+        </div>
+      `;
+      return panel;
+    }
+
+    function setEmptyState(){
+      const hasTx = txList.children.length > 0;
+      emptyState.style.display = hasTx ? "none" : "block";
+    }
+
+    // ✅ клики: статус / значения / кнопки сохранения в шапке
+    txList.addEventListener("click", (e) => {
+      const nextBtn = e.target.closest("[data-next-part]");
+      if(nextBtn){
+        e.preventDefault();
+
+        const txId = nextBtn.dataset.nextPart;
+        const tx = txData.find(t => t.txId === txId);
+        if(!tx) return;
+
+        const amount = Number(tx.amount || 0);
+        const remainder = Number(tx.remainder || 0);
+        if(Number.isNaN(amount) || amount <= 0) return;
+
+        tx.remainder = Math.max(0, remainder - amount);
+        saveTx(txData);
+        renderTxList();
+        return;
+      }
+
+      const supportBtn = e.target.closest("[data-support-tx]");
+      if(supportBtn){
+        e.preventDefault();
+        openSupportChat(supportBtn.dataset.supportTx);
+        return;
+      }
+
+      const actBtn = e.target.closest(".edit-actions [data-act]");
+      if(actBtn){
+        e.preventDefault();
+        e.stopPropagation();
+        const act = actBtn.dataset.act;
+        if(act === "save") commitActive();
+        if(act === "cancel") closeActiveEditor();
+        return;
+      }
+
+      const st = e.target.closest(".status");
+      if(st){
+        const txId = st.dataset.txid;
+        if(txId){
+          // если уже открыто для этого же статуса — закрываем
+          if(statusPop.classList.contains("open") && statusAnchorEl === st){
+            closeStatusPop();
+          } else {
+            openStatusPop(st, txId);
+          }
+        }
+        return;
+      }
+
+      const val = e.target.closest(".payv.editable");
+      if(val){
+        startInlineEdit(val);
+        return;
+      }
+    });
+
+    function openAddModal(){
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = pad2(now.getMonth()+1);
+      const dd = pad2(now.getDate());
+      const hh = pad2(now.getHours());
+      const mi = pad2(now.getMinutes());
+      fDate.value = `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+
+      setTimeout(() => fPayNo.focus(), 0);
+    }
+
+    function closeAddModal(){
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      form.reset();
+    }
+
+    function openSecret(){
+      checkSettings = loadCheckSettings();
+
+      checkMode.value = checkSettings.mode;
+      checkReason.value = checkSettings.reason || "";
+      autoResizeTextarea(checkReason);
+      renderSupportAdminList();
+
+      secretBackdrop.classList.add("open");
+      secretBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSecret(){
+      secretBackdrop.classList.remove("open");
+      secretBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function setTxStatus(txId, status){
+      const idx = txData.findIndex(t => t.txId === txId);
+      if(idx === -1) return;
+
+      txData[idx].status = status;
+      saveTx(txData);
+
+      renderTxList();
+    }
+
+    function openReqForm(){
+      reqFormBackdrop.classList.add("open");
+      reqFormBackdrop.setAttribute("aria-hidden", "false");
+      setTimeout(() => rPayNo.focus(), 0);
+    }
+
+    function closeReqForm(){
+      reqFormBackdrop.classList.remove("open");
+      reqFormBackdrop.setAttribute("aria-hidden", "true");
+      reqForm.reset();
+    }
+
+    function stopReqTimer(){
+      if(reqTimerInterval){
+        clearInterval(reqTimerInterval);
+        reqTimerInterval = null;
+      }
+      reqEndsAtMs = null;
+    }
+
+    function closeReqShow(){
+      reqShowBackdrop.classList.remove("open");
+      reqShowBackdrop.setAttribute("aria-hidden", "true");
+      stopReqTimer();
+    }
+
+    function msToMMSS(ms){
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mm = Math.floor(totalSec / 60);
+      const ss = totalSec % 60;
+      return `${pad2(mm)}:${pad2(ss)}`;
+    }
+
+    function tickReqTimer(){
+      if(!reqEndsAtMs) return;
+
+      const left = reqEndsAtMs - Date.now();
+      if(left <= 0){
+        showTimer.textContent = "00:00";
+        showTimer.classList.add("expired");
+        stopReqTimer();
+        return;
+      }
+
+      showTimer.textContent = msToMMSS(left);
+    }
+
+    function openReqShow({payNo, bank, card, amount, minutes}){
+      stopReqTimer();
+
+      showPay.textContent = payNo || "—";
+      showBank.textContent = bank;
+      showCard.textContent = card;
+      showAmount.textContent = formatNum(amount);
+
+      showTimer.classList.remove("expired");
+      reqEndsAtMs = Date.now() + (Number(minutes) * 60 * 1000);
+
+      tickReqTimer();
+      reqTimerInterval = setInterval(tickReqTimer, 250);
+
+      reqShowBackdrop.classList.add("open");
+      reqShowBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    // ====== LocalStorage ======
+    const STORAGE_KEY = "tx_list_v1";
+
+    function loadTx(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTx(list){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function renderTxList(){
+      txList.innerHTML = "";
+      txData.forEach(tx => txList.appendChild(createPanel(tx)));
+      setEmptyState();
+    }
+
+    let txData = loadTx();
+    renderTxList();
+
+    // balance / currency events
+    balanceOpen.addEventListener("click", openBalModal);
+
+    balClose.addEventListener("click", closeBalModal);
+
+    balBackdrop.addEventListener("click", (e) => {
+      if(e.target === balBackdrop) closeBalModal();
+    });
+
+    balForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const amount = Number(balInput.value);
+      const cur = String(curInput.value || "RUB").trim().toUpperCase();
+
+      if(Number.isNaN(amount) || amount < 0) return;
+      if(!cur) return;
+
+      balState = { amount, cur };
+      saveBal(balState);
+      renderBal();
+      closeBalModal();
+    });
+
+    function showAttachPreview(fileInput, preview, img, nameEl){
+      const file = fileInput.files && fileInput.files[0];
+      if(!file) return;
+
+      if(img.dataset.url){
+        try{ URL.revokeObjectURL(img.dataset.url); } catch {}
+      }
+
+      const url = URL.createObjectURL(file);
+      img.dataset.url = url;
+      img.src = url;
+      nameEl.textContent = file.name || "Фото прикреплено";
+      preview.classList.add("open");
+    }
+
+    function clearAttachPreview(fileInput, preview, img){
+      fileInput.value = "";
+      if(img.dataset.url){
+        try{ URL.revokeObjectURL(img.dataset.url); } catch {}
+        delete img.dataset.url;
+      }
+      img.removeAttribute("src");
+      preview.classList.remove("open");
+    }
+
+    supportFile.addEventListener("change", () => {
+      showAttachPreview(supportFile, supportAttachPreview, supportAttachImg, supportAttachName);
+    });
+
+    supportAttachClear.addEventListener("click", () => {
+      clearAttachPreview(supportFile, supportAttachPreview, supportAttachImg);
+    });
+
+    supportAdminFile.addEventListener("change", () => {
+      showAttachPreview(supportAdminFile, supportAdminAttachPreview, supportAdminAttachImg, supportAdminAttachName);
+    });
+
+    supportAdminAttachClear.addEventListener("click", () => {
+      clearAttachPreview(supportAdminFile, supportAdminAttachPreview, supportAdminAttachImg);
+    });
+
+    supportSend.addEventListener("click", async () => {
+      const text = supportText.value.trim();
+      const file = supportFile.files && supportFile.files[0];
+
+      if((!text && !file) || !activeSupportTxId) return;
+
+      const img = await fileToBase64(file);
+
+      const chats = loadSupportChats();
+      if(!chats[activeSupportTxId]) chats[activeSupportTxId] = [];
+
+      chats[activeSupportTxId].push({
+        from: "user",
+        text,
+        img,
+        time: chatTimeNow()
+      });
+
+      saveSupportChats(chats);
+      supportText.value = "";
+      supportFile.value = "";
+      clearAttachPreview(supportFile, supportAttachPreview, supportAttachImg);
+      renderSupportChat();
+      renderSupportAdminList();
+    });
+
+    supportClose.addEventListener("click", closeSupportChat);
+
+    supportBackdrop.addEventListener("click", (e) => {
+      if(e.target === supportBackdrop) closeSupportChat();
+    });
+
+    supportAdminList.addEventListener("click", (e) => {
+      const openBtn = e.target.closest("[data-admin-support]");
+      if(openBtn){
+        openSupportAdmin(openBtn.dataset.adminSupport);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-admin-delete]");
+      if(delBtn){
+        const txId = delBtn.dataset.adminDelete;
+
+        const ok = confirm("Удалить чат с техподдержкой?");
+        if(!ok) return;
+
+        const chats = loadSupportChats();
+        delete chats[txId];
+
+        saveSupportChats(chats);
+        renderSupportAdminList();
+
+        if(activeAdminSupportTxId === txId){
+          closeSupportAdmin();
+        }
+
+        if(activeSupportTxId === txId){
+          renderSupportChat();
+        }
+      }
+    });
+
+    supportAdminSend.addEventListener("click", async () => {
+      const text = supportAdminText.value.trim();
+      const file = supportAdminFile.files && supportAdminFile.files[0];
+
+      if((!text && !file) || !activeAdminSupportTxId) return;
+
+      const img = await fileToBase64(file);
+
+      const chats = loadSupportChats();
+      if(!chats[activeAdminSupportTxId]) chats[activeAdminSupportTxId] = [];
+
+      chats[activeAdminSupportTxId].push({
+        from: "support",
+        text,
+        img,
+        time: chatTimeNow()
+      });
+
+      saveSupportChats(chats);
+      supportAdminText.value = "";
+      supportAdminFile.value = "";
+      clearAttachPreview(supportAdminFile, supportAdminAttachPreview, supportAdminAttachImg);
+      renderSupportAdminChat();
+      renderSupportAdminList();
+
+      if(activeSupportTxId === activeAdminSupportTxId){
+        renderSupportChat();
+      }
+    });
+
+    supportAdminClose.addEventListener("click", closeSupportAdmin);
+
+    supportAdminBackdrop.addEventListener("click", (e) => {
+      if(e.target === supportAdminBackdrop) closeSupportAdmin();
+    });
+
+    supportChat.addEventListener("click", (e) => {
+      const t = e.target.closest(".msg-time");
+      if(!t) return;
+
+      editMessageTime(t.dataset.txid, Number(t.dataset.index));
+    });
+
+    supportAdminChat.addEventListener("click", (e) => {
+      const t = e.target.closest(".msg-time");
+      if(!t) return;
+
+      editMessageTime(t.dataset.txid, Number(t.dataset.index));
+    });
+
+    // ====== Events ======
+    menuPlatforms.addEventListener("click", (e) => {
+      e.preventDefault();
+      openPlatforms();
+    });
+    platformsClose.addEventListener("click", closePlatforms);
+    platformsBackdrop.addEventListener("click", (e) => {
+      if(e.target === platformsBackdrop) closePlatforms();
+    });
+
+    // клик по статусу в списке платформ
+    platformsList.addEventListener("click", (e) => {
+      const st = e.target.closest(".status[data-plat]");
+      if(!st) return;
+
+      const name = st.dataset.plat;
+      if(!name) return;
+
+      // если уже открыто для этой же — закрыть
+      if(platPop.classList.contains("open") && platAnchorEl === st){
+        closePlatPop();
+      } else {
+        openPlatPop(st, name);
+      }
+    });
+
+    // выбор пункта в popover
+    platPop.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pst]");
+      if(!btn) return;
+      if(!platActiveName) return;
+
+      setPlatformStatus(platActiveName, btn.dataset.pst);
+      closePlatPop();
+    });
+    menuCheck.addEventListener("click", (e) => {
+      e.preventDefault();
+      openCheck();
+    });
+
+    // ====== Check payment events ======
+    checkClose.addEventListener("click", closeCheck);
+    checkBackdrop.addEventListener("click", (e) => {
+      if(e.target === checkBackdrop) closeCheck();
+    });
+
+    checkOkClose.addEventListener("click", closeCheckOk);
+    checkOkBtn.addEventListener("click", closeCheckOk);
+    checkOkBackdrop.addEventListener("click", (e) => {
+      if(e.target === checkOkBackdrop) closeCheckOk();
+    });
+
+    checkFile.addEventListener("change", () => {
+      const f = checkFile.files && checkFile.files[0];
+      if(!f) return;
+
+      // показываем превью
+      const show = (src) => {
+        checkImg.src = src;
+        checkPreview.classList.add("open");
+        checkBtn.disabled = false;
+      };
+
+      // 1) пробуем ObjectURL
+      try{
+        if(checkObjectUrl) URL.revokeObjectURL(checkObjectUrl);
+        checkObjectUrl = URL.createObjectURL(f);
+        show(checkObjectUrl);
+      } catch {
+        // 2) fallback через FileReader (на всякий для iOS)
+        const r = new FileReader();
+        r.onload = () => show(String(r.result || ""));
+        r.readAsDataURL(f);
+      }
+    });
+
+    checkBtn.addEventListener("click", () => {
+      if(checkBtn.disabled) return;
+
+      const old = checkBtn.textContent;
+      checkBtn.disabled = true;
+      checkBtn.textContent = "Проверяем...";
+
+      setTimeout(() => {
+        checkSettings = loadCheckSettings();
+
+        const ok = checkSettings.mode === "success";
+
+        const text = ok
+          ? "Карта успешно привязана"
+          : (checkSettings.reason || "Ошибка проверки");
+        document.querySelector("#checkOkBackdrop .payv").textContent = text;
+        document.querySelector("#checkOkBackdrop .payv").style.color = ok ? "#d6ffe4" : "#ffd0d0";
+
+        checkBtn.textContent = old;
+        closeCheck();
+        openCheckOk();
+      }, 650);
+    });
+
+    menuWithdraw.addEventListener("click", (e) => {
+      e.preventDefault();
+      openAddModal();
+    });
+
+    menuRequisites.addEventListener("click", (e) => {
+      e.preventDefault();
+      openReqForm();
+    });
+
+    modalClose.addEventListener("click", closeAddModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if(e.target === modalBackdrop) closeAddModal();
+    });
+
+    // secret open
+    secretOpen.addEventListener("click", (e) => {
+      e.preventDefault();
+      openSecret();
+    });
+
+    function saveSecretSettings(){
+      const mode = checkMode.value;
+      const reason = (checkReason.value || "").trim();
+
+      saveCheckSettings({ mode, reason });
+    }
+
+    secretCancel.addEventListener("click", () => {
+      saveSecretSettings();
+      closeSecret();
+    });
+
+    secretClose.addEventListener("click", () => {
+      saveSecretSettings();
+      closeSecret();
+    });
+
+    // ✅ удалить все транзакции
+    btnClearAll.addEventListener("click", () => {
+      const ok = confirm("Удалить все транзакции? Это действие нельзя отменить.");
+      if(!ok) return;
+
+      txData = [];
+      saveTx(txData);
+
+      txList.innerHTML = "";
+      setEmptyState();
+      closeSecret();
+    });
+
+    // tx submit
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const payNo = (fPayNo.value || "").trim();
+
+      const tx = {
+        txId: txIdUpTo5(),
+        payNo,
+        country: (fCountry.value || "").trim(),
+        bank: (fBank.value || "").trim(),
+        casino: (fCasino.value || "").trim(),
+        ip: (fIp.value || "").trim(),
+        dateTime: dtLocalToRu(fDate.value),
+        amount: Number(fAmount.value),
+        remainder: Number(fRemainder.value),
+        status: "success",
+      };
+
+      if(!tx.payNo || !tx.country || !tx.bank || !tx.casino || !tx.ip || !fDate.value) return;
+      if(Number.isNaN(tx.amount) || Number.isNaN(tx.remainder)) return;
+
+      txData.unshift(tx);
+      saveTx(txData);
+
+      txList.prepend(createPanel(tx));
+      setEmptyState();
+      closeAddModal();
+    });
+
+    reqForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const payNo = (rPayNo.value || "").trim();
+      const bank = (rBank.value || "").trim();
+      const card = (rCard.value || "").trim();
+      const amount = Number(rAmount.value);
+      const minutes = Number(rMinutes.value);
+
+      if(!payNo) return;
+      if(!bank || !card) return;
+      if(Number.isNaN(amount) || amount < 0) return;
+      if(Number.isNaN(minutes) || minutes < 1) return;
+
+      closeReqForm();
+      openReqShow({ payNo, bank, card, amount, minutes });
+    });
+
+    reqFormClose.addEventListener("click", closeReqForm);
+    reqFormBackdrop.addEventListener("click", (e) => {
+      if(e.target === reqFormBackdrop) closeReqForm();
+    });
+
+    reqShowClose.addEventListener("click", closeReqShow);
+    reqShowOk.addEventListener("click", closeReqShow);
+    reqShowBackdrop.addEventListener("click", (e) => {
+      if(e.target === reqShowBackdrop) closeReqShow();
+    });
+
+    // Esc closes any open modal + inline editor
+    window.addEventListener("keydown", (e) => {
+      if(e.key !== "Escape") return;
+
+      closeActiveEditor();
+
+      if(balBackdrop.classList.contains("open")) closeBalModal();
+      if(modalBackdrop.classList.contains("open")) closeAddModal();
+      if(secretBackdrop.classList.contains("open")) closeSecret();
+      if(reqFormBackdrop.classList.contains("open")) closeReqForm();
+      if(reqShowBackdrop.classList.contains("open")) closeReqShow();
+      if(checkBackdrop.classList.contains("open")) closeCheck();
+      if(checkOkBackdrop.classList.contains("open")) closeCheckOk();
+      if(platformsBackdrop.classList.contains("open")) closePlatforms();
+    });
+
+    // клик вне редактора — закрыть (как отмена), но НЕ трогать клики по кнопкам в шапке
+    document.addEventListener("click", (e) => {
+      if(!activeEditor) return;
+      if(e.target.closest(".inline-editor")) return;
+      if(e.target.closest(".edit-actions")) return;
+      if(e.target.closest(".payv.editable")) return;
+      closeActiveEditor();
+    });
+
+    document.addEventListener("click", (e) => {
+      if(!platPop.classList.contains("open")) return;
+      if(e.target.closest(".status-pop")) return;
+      if(e.target.closest(".status[data-plat]")) return;
+      closePlatPop();
+    });
+
+    // выбор статуса в popover
+    statusPop.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-status]");
+      if(!btn) return;
+
+      const st = btn.dataset.status;
+      if(!statusActiveTxId) return;
+
+      setTxStatus(statusActiveTxId, st);
+      closeStatusPop();
+    });
+
+    // клик вне — закрыть
+    document.addEventListener("click", (e) => {
+      if(!statusPop.classList.contains("open")) return;
+      if(e.target.closest(".status-pop")) return;
+      if(e.target.closest(".status")) return;
+      closeStatusPop();
+    });
+
+    window.addEventListener("scroll", () => {
+      if(statusPop.classList.contains("open")) closeStatusPop();
+      if(platPop.classList.contains("open")) closePlatPop();
+    }, { passive:true });
+
+    window.addEventListener("resize", () => {
+      if(statusPop.classList.contains("open")) closeStatusPop();
+      if(platPop.classList.contains("open")) closePlatPop();
+    });
+
+    // Escape — закрыть popover
+    window.addEventListener("keydown", (e) => {
+      if(e.key === "Escape" && statusPop.classList.contains("open")) closeStatusPop();
+      if(e.key === "Escape" && platPop.classList.contains("open")) closePlatPop();
+    });
+
+  </script>
+</body>
+</html>
